@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة الحفظ والاسترجاع — كيمياء ثاني ثانوي — آلاء الشاعر</title>
+  <style>
+
+    :root {
+      --bg: #f5f3ff;
+      --card: #ffffff;
+      --primary: #6d28d9;
+      --primary-dark: #4c1d95;
+      --soft: #ede9fe;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --ok-bg: #ecfdf5;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --border: #ddd6fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .wrap { max-width: 920px; margin: 24px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(76, 29, 149, 0.08);
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.65rem; color: var(--primary-dark); }
+    .intro { color: var(--muted); margin: 0 0 16px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px; align-items: center; }
+    select { padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border); font-size: 0.95rem; background: #fff; color: var(--text); }
+    .btn { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.secondary { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--primary); }
+    .topbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 700; color: var(--primary-dark); }
+    .progress-bar { width: 100%; height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; }
+    .options { display: grid; gap: 10px; margin: 14px 0; }
+    .opt { text-align: right; padding: 12px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-size: 0.98rem; cursor: pointer; line-height: 1.6; }
+    .opt:hover:not(:disabled) { background: var(--soft); border-color: var(--primary); }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+    .feedback { border-radius: 14px; padding: 16px; margin-top: 14px; border-right: 5px solid var(--primary); background: var(--soft); }
+    .feedback.ok { background: var(--ok-bg); border-right-color: var(--ok); }
+    .feedback.bad { background: var(--bad-bg); border-right-color: var(--bad); }
+    .hidden { display: none !important; }
+    .award { text-align: center; padding: 18px; border-radius: 16px; background: var(--soft); margin: 14px 0; }
+    .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+    /* نافذة سورة الفاتحة */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .modal-box { position: relative; background: #ffffff; border: 2px solid var(--primary); border-radius: 20px; max-width: 540px; width: 100%; padding: 28px 22px 22px; text-align: center; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24); }
+    .modal-close { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--soft); color: var(--primary-dark); font-size: 18px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { background: var(--primary); color: #fff; }
+    .salawat-banner { background: var(--soft); color: var(--primary-dark); border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 1rem; margin-bottom: 12px; }
+    .surah-title { color: var(--primary-dark); font-size: 1.25rem; font-weight: 800; margin: 0 0 10px; }
+    .surah-text { font-size: 1.12rem; line-height: 2; color: #0f172a; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .dedication { font-size: 0.96rem; color: var(--primary-dark); font-weight: 700; margin: 0; line-height: 1.7; }
+    .footer-dua { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+  
+    /* Clean modal close styling */
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid #ddd6fe;
+      background: #ede9fe;
+      color: #4c1d95;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 10001;
+    }
+    .modal-close:hover {
+      background: #6d28d9;
+      color: #fff;
+    }
+  
+    /* إغلاق نافذة البداية دون JavaScript: زر ابدأ أو الضغط خارج المربع */
+    .modal-state {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #fatihah-state:not(:checked) + #fatihah-modal {
+      display: none !important;
+    }
+    .modal-overlay { position: fixed; }
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      display: block;
+      cursor: pointer;
+      z-index: 0;
+    }
+    .modal-box { z-index: 1; }
+    .modal-start {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 30px;
+      border-radius: 12px;
+      background: var(--primary, #2563eb);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .modal-start:active { transform: scale(.98); }
+
+  </style>
+</head>
+<body>
+  <input type="checkbox" id="fatihah-state" class="modal-state" checked aria-hidden="true">
+  <div id="fatihah-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="surah-heading">
+    <label class="modal-backdrop" for="fatihah-state" aria-label="إغلاق النافذة بالضغط خارجها"></label>
+    <div class="modal-box">
+      <div class="salawat-banner">قبل البدء صلِّ على محمد وآل محمد للتوفيق</div>
+      <h2 id="surah-heading" class="surah-title">سورة الفاتحة</h2>
+      <div class="surah-text">
+        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾<br>
+        الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾<br>
+        إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾<br>
+        صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾
+      </div>
+      <p class="dedication">
+        ثواب لأم البنين بنية التوفيق والنجاح<br>
+        وادعوا لي معاكم — زميلتكم آلاء الشاعر
+      </p>
+      <label class="modal-start" for="fatihah-state">ابدأ المذاكرة</label>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="screen-home" class="card">
+      <div class="badge">كيمياء ثاني ثانوي • لعبة الحفظ والاسترجاع السريع</div>
+      <h1>لعبة الحفظ والاسترجاع السريع</h1>
+      <p class="intro">
+        هذه اللعبة أنشأتها الطالبة <strong>آلاء الشاعر</strong> لزيادة الفهم وتسهيل الحفظ في مادة الكيمياء. تضم الأيونات أحادية الذرة، أيونات الفلزات الانتقالية، الأيونات عديدة الذرات، صيغ الأملاح المائية ومقاطعها، الأحماض الأكسجينية، المواد الصلبة البلورية، والمصطلحات.
+      </p>
+      <div class="controls">
+        <label for="sel-section"><strong>اختاري القسم:</strong></label>
+        <select id="sel-section">
+          <option value="ALL">كل الأقسام</option>
+          <option value="الأيونات أحادية الذرة">الأيونات أحادية الذرة</option>
+          <option value="الفلزات الانتقالية">أيونات الفلزات الانتقالية</option>
+          <option value="الأيونات عديدة الذرات">الأيونات عديدة الذرات</option>
+          <option value="الأملاح المائية">صيغ الأملاح المائية ومقاطعها</option>
+          <option value="الأحماض والتساهمية">الأحماض الأكسجينية والتساهمية</option>
+          <option value="البلورات والعلماء">المواد الصلبة البلورية والعلماء</option>
+        </select>
+        <label for="sel-mode"><strong>الترتيب:</strong></label>
+        <select id="sel-mode">
+          <option value="shuffle">عشوائي</option>
+          <option value="order">بالترتيب</option>
+        </select>
+      </div>
+      <button type="button" class="btn" onclick="startGame()">ابدأ</button>
+      <div class="footer-dua">اللهم صلِّ على محمد وآل محمد • بالتوفيق للجميع.</div>
+    </section>
+
+    <section id="screen-game" class="card hidden">
+      <div class="topbar">
+        <span id="lbl-progress"></span>
+        <span id="lbl-score"></span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <div class="badge" id="lbl-section"></div>
+      <h2 id="lbl-question" style="margin: 6px 0 12px; font-size: 1.2rem;"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="btn-next" class="btn hidden" onclick="nextQuestion()">السؤال التالي</button>
+        <button type="button" class="btn secondary" onclick="goHome()">العودة للرئيسية</button>
+      </div>
+    </section>
+
+    <section id="screen-result" class="card hidden">
+      <h1>انتهت الجولة!</h1>
+      <div class="award">
+        <svg width="112" height="112" viewBox="0 0 112 112" aria-label="شارة التقدير">
+          <circle cx="56" cy="56" r="46" fill="#ffffff" stroke="#6d28d9" stroke-width="7" />
+          <text id="svg-pct" x="56" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#4c1d95">0%</text>
+        </svg>
+        <h2 id="award-title" style="margin: 10px 0 4px; color: var(--primary-dark);"></h2>
+        <p id="award-msg" style="margin: 0; color: var(--muted);"></p>
+      </div>
+      <div id="review-box"></div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+        <button type="button" class="btn" onclick="startGame()">إعادة الجولة</button>
+        <button type="button" class="btn secondary" onclick="goHome()">تغيير القسم</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // نافذة البداية تعمل دون JavaScript عبر checkbox وlabel.
+const BANK = [
+      // الأيونات أحادية الذرة
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الصوديوم؟", a: "Na⁺" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون البوتاسيوم؟", a: "K⁺" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الليثيوم؟", a: "Li⁺" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون المغنيسيوم؟", a: "Mg²⁺" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الكالسيوم؟", a: "Ca²⁺" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الألومنيوم؟", a: "Al³⁺" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الكلوريد؟", a: "Cl⁻" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الفلوريد؟", a: "F⁻" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون البروميد؟", a: "Br⁻" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون اليوديد؟", a: "I⁻" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الأكسيد؟", a: "O²⁻" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الكبريتيد؟", a: "S²⁻" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون النيتريد؟", a: "N³⁻" },
+      { sec: "الأيونات أحادية الذرة", q: "ما رمز وشحنة أيون الفوسفيد؟", a: "P³⁻" },
+
+      // الفلزات الانتقالية
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون الحديد (II)؟", a: "Fe²⁺" },
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون الحديد (III)؟", a: "Fe³⁺" },
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون النحاس (I)؟", a: "Cu⁺" },
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون النحاس (II)؟", a: "Cu²⁺" },
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون الخارصين (الزنك)؟", a: "Zn²⁺" },
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون الفضة؟", a: "Ag⁺" },
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون الرصاص (II)؟", a: "Pb²⁺" },
+      { sec: "الفلزات الانتقالية", q: "ما رمز أيون القصدير (II)؟", a: "Sn²⁺" },
+
+      // الأيونات عديدة الذرات
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون الأمونيوم؟", a: "NH₄⁺" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون الهيدروكسيد؟", a: "OH⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون النترات؟", a: "NO₃⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون النيتريت؟", a: "NO₂⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون الكبريتات؟", a: "SO₄²⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون الكبريتيت؟", a: "SO₃²⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون الكربونات؟", a: "CO₃²⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون البيكربونات؟", a: "HCO₃⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون الفوسفات؟", a: "PO₄³⁻" },
+      { sec: "الأيونات عديدة الذرات", q: "ما صيغة وشحنة أيون السيانيد؟", a: "CN⁻" },
+
+      // الأملاح المائية ومقاطعها
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 1 جزيء ماء؟", a: "أحادي الماء" },
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 2 جزيء ماء؟", a: "ثنائي الماء" },
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 3 جزيئات ماء؟", a: "ثلاثي الماء" },
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 4 جزيئات ماء؟", a: "رباعي الماء" },
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 5 جزيئات ماء؟", a: "خماسي الماء" },
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 6 جزيئات ماء؟", a: "سداسي الماء" },
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 7 جزيئات ماء؟", a: "سباعي الماء" },
+      { sec: "الأملاح المائية", q: "ما المقطع الدال على 10 جزيئات ماء؟", a: "عشاري الماء" },
+      { sec: "الأملاح المائية", q: "ما صيغة كبريتات النحاس (II) خماسية الماء؟", a: "CuSO₄·5H₂O" },
+      { sec: "الأملاح المائية", q: "ما صيغة كلوريد الكوبالت (II) سداسي الماء؟", a: "CoCl₂·6H₂O" },
+
+      // الأحماض والتساهمية
+      { sec: "الأحماض والتساهمية", q: "ما اسم الحمض HCl؟", a: "حمض الهيدروكلوريك" },
+      { sec: "الأحماض والتساهمية", q: "ما اسم الحمض H₂SO₄؟", a: "حمض الكبريتيك" },
+      { sec: "الأحماض والتساهمية", q: "ما اسم الحمض HNO₃؟", a: "حمض النيتريك" },
+      { sec: "الأحماض والتساهمية", q: "ما اسم الحمض H₂CO₃؟", a: "حمض الكربونيك" },
+      { sec: "الأحماض والتساهمية", q: "ما اسم المركب التساهمي CO₂؟", a: "ثاني أكسيد الكربون" },
+      { sec: "الأحماض والتساهمية", q: "ما اسم المركب التساهمي N₂O₄؟", a: "رابع أكسيد ثنائي النيتروجين" },
+
+      // البلورات والعلماء
+      { sec: "البلورات والعلماء", q: "العالم الذي رتب العناصر حسب الكتلة الذرية وتنبأ بعناصر غير مكتشفة؟", a: "مندليف" },
+      { sec: "البلورات والعلماء", q: "العالم الذي رتب العناصر حسب العدد الذري؟", a: "موزلي" },
+      { sec: "البلورات والعلماء", q: "أصغر ترتيب للذرات في الشبكة البلورية يحمل التماثل نفسه؟", a: "وحدة الخلية" },
+      { sec: "البلورات والعلماء", q: "مثال على مادة صلبة تساهمية شبكية عالية الانصهار؟", a: "الألماس والكوارتز" }
+    ];
+
+    let active = [];
+    let idx = 0, score = 0, mistakes = [];
+
+    function shuffle(a) {
+      const c = a.slice();
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+    function goHome() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-home").classList.remove("hidden");
+    }
+    function startGame() {
+      const sec = document.getElementById("sel-section").value;
+      const mode = document.getElementById("sel-mode").value;
+      active = sec === "ALL" ? BANK.slice() : BANK.filter(x => x.sec === sec);
+      if (mode === "shuffle") active = shuffle(active);
+      idx = 0; score = 0; mistakes = [];
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("hidden");
+      renderQ();
+    }
+    function renderQ() {
+      const item = active[idx];
+      document.getElementById("lbl-progress").textContent = `السؤال ${idx + 1} من ${active.length}`;
+      document.getElementById("lbl-score").textContent = `الصحيح: ${score}`;
+      document.getElementById("progress-fill").style.width = `${Math.round(((idx + 1) / active.length) * 100)}%`;
+      document.getElementById("lbl-section").textContent = item.sec;
+      document.getElementById("lbl-question").textContent = item.q;
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback hidden"; fb.innerHTML = "";
+      document.getElementById("btn-next").classList.add("hidden");
+
+      let pool = BANK.filter(x => x.sec === item.sec && x.a !== item.a).map(x => x.a);
+      if (pool.length < 3) pool = pool.concat(BANK.filter(x => x.a !== item.a).map(x => x.a));
+      const opts = shuffle([item.a, ...shuffle([...new Set(pool)]).slice(0, 3)]);
+      const c = document.getElementById("options");
+      c.innerHTML = "";
+      opts.forEach(t => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.textContent = t;
+        b.onclick = () => check(b, t, item);
+        c.appendChild(b);
+      });
+    }
+    function check(btn, chosen, item) {
+      document.querySelectorAll(".opt").forEach(b => {
+        b.disabled = true;
+        if (b.textContent === item.a) b.classList.add("correct");
+      });
+      const fb = document.getElementById("feedback");
+      fb.classList.remove("hidden");
+      if (chosen === item.a) {
+        score++;
+        fb.classList.add("ok");
+        fb.innerHTML = `<strong>إجابة صحيحة!</strong> ممتازة، استمري بهذا التركيز.`;
+      } else {
+        btn.classList.add("wrong");
+        mistakes.push({ item, chosen });
+        fb.classList.add("bad");
+        fb.innerHTML = `<strong>إجابة خاطئة.</strong> الصحيح هو: <strong>${item.a}</strong>`;
+      }
+      document.getElementById("lbl-score").textContent = `الصحيح: ${score}`;
+      document.getElementById("btn-next").classList.remove("hidden");
+    }
+    function nextQuestion() {
+      idx++;
+      if (idx < active.length) renderQ(); else showResult();
+    }
+    function showResult() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+      const pct = Math.round((score / active.length) * 100);
+      document.getElementById("svg-pct").textContent = `${pct}%`;
+      document.getElementById("award-title").textContent = `نتيجتك: ${score} / ${active.length}`;
+      document.getElementById("award-msg").textContent = pct >= 85 ? "مبدعة! حفظ ممتاز جداً." : "محاولة طيبة، راجعي الأخطاء وأعيدي الجولة.";
+      const box = document.getElementById("review-box");
+      if (!mistakes.length) {
+        box.innerHTML = `<div class="feedback ok"><strong>ما شاء الله!</strong> بدون أي خطأ.</div>`;
+      } else {
+        box.innerHTML = `<h3>مراجعة الأخطاء (${mistakes.length})</h3>` + mistakes.map(m =>
+          `<div class="review-item"><div><strong>${m.item.q}</strong></div><div>اختيارك: ${m.chosen} — <strong>الصحيح: ${m.item.a}</strong></div></div>`
+        ).join("");
+      }
+    }
+  
+  </script>
+</body>
+</html>

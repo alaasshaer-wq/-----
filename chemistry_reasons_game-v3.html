@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة عللي كيمياء ثاني ثانوي — آلاء الشاعر</title>
+  <style>
+
+    :root {
+      --bg: #f0fdf4;
+      --card: #ffffff;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --accent: #22c55e;
+      --soft: #dcfce7;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --ok-bg: #ecfdf5;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --border: #bbf7d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(22, 101, 52, 0.08);
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.65rem; color: var(--primary-dark); }
+    .intro { color: var(--muted); margin: 0 0 16px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+      align-items: center;
+    }
+    select {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.secondary {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .options { display: grid; gap: 10px; margin: 14px 0; }
+    .opt {
+      text-align: right;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.98rem;
+      cursor: pointer;
+      line-height: 1.6;
+    }
+    .opt:hover:not(:disabled) { background: var(--soft); border-color: var(--primary); }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+    .feedback {
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+      border-right: 5px solid var(--primary);
+      background: var(--soft);
+    }
+    .feedback.ok { background: var(--ok-bg); border-right-color: var(--ok); }
+    .feedback.bad { background: var(--bad-bg); border-right-color: var(--bad); }
+    .hidden { display: none !important; }
+    .award {
+      text-align: center;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--soft);
+      margin: 14px 0;
+    }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    /* نافذة سورة الفاتحة */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .modal-box {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      max-width: 520px;
+      width: 100%;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--primary-dark);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .modal-close:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    .surah-title {
+      color: var(--primary-dark);
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+    .surah-text {
+      font-size: 1.12rem;
+      line-height: 2;
+      color: #0f172a;
+      background: #f0fdf4;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .dedication {
+      font-size: 0.96rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.7;
+    }
+    .footer-dua {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+  
+    /* Clean modal close styling */
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid #bbf7d0;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 10001;
+    }
+    .modal-close:hover {
+      background: #15803d;
+      color: #fff;
+    }
+  
+    /* إغلاق نافذة البداية دون JavaScript: زر ابدأ أو الضغط خارج المربع */
+    .modal-state {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #fatihah-state:not(:checked) + #fatihah-modal {
+      display: none !important;
+    }
+    .modal-overlay { position: fixed; }
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      display: block;
+      cursor: pointer;
+      z-index: 0;
+    }
+    .modal-box { z-index: 1; }
+    .modal-start {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 30px;
+      border-radius: 12px;
+      background: var(--primary, #2563eb);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .modal-start:active { transform: scale(.98); }
+
+  </style>
+</head>
+<body>
+  <input type="checkbox" id="fatihah-state" class="modal-state" checked aria-hidden="true">
+  <div id="fatihah-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="surah-heading">
+    <label class="modal-backdrop" for="fatihah-state" aria-label="إغلاق النافذة بالضغط خارجها"></label>
+    <div class="modal-box">
+      <div class="salawat-banner">قبل البدء صلِّ على محمد وآل محمد للتوفيق</div>
+      <h2 id="surah-heading" class="surah-title">سورة الفاتحة</h2>
+      <div class="surah-text">
+        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾<br>
+        الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾<br>
+        إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾<br>
+        صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾
+      </div>
+      <p class="dedication">
+        ثواب لأم البنين بنية التوفيق والنجاح<br>
+        وادعوا لي معاكم — زميلتكم آلاء الشاعر
+      </p>
+      <label class="modal-start" for="fatihah-state">ابدأ المذاكرة</label>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- شاشة البداية -->
+    <section id="screen-home" class="card">
+      <div class="badge">كيمياء ثاني ثانوي • جميع أسئلة عللي كاملة بدون اختصار</div>
+      <h1>لعبة أسئلة «عللي» التفاعلية في الكيمياء</h1>
+      <p class="intro">
+        هذه اللعبة أنشأتها الطالبة <strong>آلاء الشاعر</strong> لزيادة الفهم وتسهيل الحفظ في مادة الكيمياء، وتضم جميع أسئلة عللي من الفصول السبعة كاملة بدون أي اختصار. أتمنى التوفيق للجميع.
+      </p>
+
+      <div class="controls">
+        <label for="sel-chapter"><strong>اختاري الفصل:</strong></label>
+        <select id="sel-chapter">
+          <option value="ALL">كل الفصول (87 سؤالاً كاملاً)</option>
+          <option value="فصل 1">فصل 1</option>
+          <option value="فصل 2">فصل 2</option>
+          <option value="فصل 3">فصل 3</option>
+          <option value="فصل 4">فصل 4</option>
+          <option value="فصل 5">فصل 5</option>
+          <option value="فصل 6">فصل 6</option>
+          <option value="فصل 7">فصل 7</option>
+        </select>
+
+        <label for="sel-mode"><strong>الترتيب:</strong></label>
+        <select id="sel-mode">
+          <option value="order">بالترتيب الأصلي</option>
+          <option value="shuffle">عشوائي</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn" onclick="startGame()">ابدأ</button>
+      <div class="footer-dua">
+        واللهم صل على سيدنا محمد وعلى آله وصحبه وسلم • اللهم إني أستودعك ما قرأت وما حفظت وما تعلمت فرده عند حاجتي إليه، إنك على كل شيء قدير، حسبنا الله ونعم الوكيل.
+      </div>
+    </section>
+
+    <!-- شاشة اللعب -->
+    <section id="screen-game" class="card hidden">
+      <div class="topbar">
+        <span id="lbl-progress"></span>
+        <span id="lbl-score"></span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <div class="badge" id="lbl-chapter"></div>
+      <h2 id="lbl-question" style="margin: 6px 0 12px; font-size: 1.2rem;"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="btn-next" class="btn hidden" onclick="nextQuestion()">السؤال التالي</button>
+        <button type="button" class="btn secondary" onclick="goHome()">العودة للرئيسية</button>
+      </div>
+    </section>
+
+    <!-- شاشة النتيجة -->
+    <section id="screen-result" class="card hidden">
+      <h1>انتهت الجولة!</h1>
+      <div class="award">
+        <svg width="112" height="112" viewBox="0 0 112 112" aria-label="شارة التقدير">
+          <circle cx="56" cy="56" r="46" fill="#ffffff" stroke="#15803d" stroke-width="7" />
+          <text id="svg-pct" x="56" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#166534">0%</text>
+        </svg>
+        <h2 id="award-title" style="margin: 10px 0 4px; color: var(--primary-dark);"></h2>
+        <p id="award-msg" style="margin: 0; color: var(--muted);"></p>
+      </div>
+      <div id="review-box"></div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+        <button type="button" class="btn" onclick="startGame()">إعادة الجولة</button>
+        <button type="button" class="btn secondary" onclick="goHome()">تغيير الفصل</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // نافذة البداية تعمل دون JavaScript عبر checkbox وlabel.
+const BANK = [
+      // فصل 1
+      { ch: "فصل 1", q: "لماذا يتغير لون الأجسام الساخنة تبعاً لدرجة حرارتها؟", a: "لأن كلما زادت درجة الحرارة زادت الطاقة الحركية لجزيئات ودرجة حرارة الجسم هي مقياس لطاقة حركة الجسيمات المكونة له" },
+      { ch: "فصل 1", q: "من المستحيل أن نعرف بدقة سرعة إلكترون وموقعه في الوقت نفسه؟", a: "لأن الكمية الوحيدة التي يمكن معرفتها هي المكان الذي يحتمل أن يوجد فيه إلكترون حول النواة" },
+
+      // فصل 2
+      { ch: "فصل 2", q: "عللي / اقترن الجدول الدوري باسم مندليف؟", a: "لأنه تنبأ بوجود عناصر غير مكتشفة بعد." },
+      { ch: "فصل 2", q: "عللي حظي مندليف بسمعة أكبر من ماير؟", a: "لأنه قام بنشر دراسته أولاً." },
+      { ch: "فصل 2", q: "فسري تتشابه عناصر المجموعة الأولى في خواصها الكيميائية؟", a: "لأنها تحتوي على العدد نفسه من إلكترونات التكافؤ." },
+      { ch: "فصل 2", q: "عللي توجد الفلزات القلوية على هيئة مركبات غالباً؟", a: "لأنها نشطة كيميائياً" },
+      { ch: "فصل 2", q: "يحتوي الجدول الدوري على أعمدة وصفوف ذات أحجام متفاوتة؟", a: "يعود ذلك إلى أنه قُسّم إلى فئات تمثل مستويات الطاقة الثانوية للذرة" },
+      { ch: "فصل 2", q: "عللي تكتسب الذرة إلكترونات وتكون أيون سالب يكبر أو يزداد حجمه؟", a: "لزيادة قوة التنافر بين الإلكترونات والنواة" },
+      { ch: "فصل 2", q: "عللي تفقد الذرة إلكترونات وتكون أيون موجب يقل أو يصغر حجمه؟", a: "لأن المدار يصبح فارغ وكلما قل عدد الإلكترونات يزداد قوى التجاذب وتقل قوى التنافر بين النواة والإلكترونات (يقل الحجم ونصف القطر)" },
+      { ch: "فصل 2", q: "عللي تعد الغازات النبيلة خاملة وغير نشطة كيميائياً؟", a: "لأن توزيعها الإلكتروني مستقر ولا تفقد ولا تكتسب لا تكون أيونات ولها طاقة تأين عالية" },
+      { ch: "فصل 2", q: "عللي تزداد طاقة التأين الأولى عند الانتقال من يسار الجدول الدوري إلى يمينه؟", a: "بسبب زيادة الشحنة وزيادة الجذب بين الإلكترونات والنواة" },
+
+      // فصل 3
+      { ch: "فصل 3", q: "عللي ذرات الفلزات نشطة كيميائياً؟", a: "لأنها تفقد إلكترونات تكافئها بسهولة (المجموعة الأولى والثانية أكثر الفلزات نشاطاً)" },
+      { ch: "فصل 3", q: "عللي يصعب على العلماء تحديد عدد تأكسد للعناصر الانتقالية؟", a: "لأن لها أكثر من عدد تأكسد واحد" },
+      { ch: "فصل 3", q: "عللي تسمى المركبات الأيونية الثنائية بهذا الاسم؟", a: "لأنها مكونة من عنصرين مختلفين" },
+      { ch: "فصل 3", q: "تتكون المركبات الأيونية على شكل شبكة بلورية؟", a: "بسبب قوة الجذب الكبيرة بين الأيونات السالبة والموجبة" },
+      { ch: "فصل 3", q: "تتكون الشبكة البلورية لكلوريد الصوديوم على شكل مكعب؟", a: "لأن كل أيون صوديوم محاط بست أيونات كلوريد" },
+      { ch: "فصل 3", q: "عللي تختلف الأيونات في أشكالها؟", a: "بسبب حجم الأيونات المكونة لها وشحناتها" },
+      { ch: "فصل 3", q: "درجة الانصهار والصلابة من الخواص الفيزيائية للمركبات الأيونية؟", a: "لأنه يعتمد على مدى قوى تجاذب الجسيمات المكونة للمادة" },
+      { ch: "فصل 3", q: "لا تستطيع المواد الأيونية الصلبة (مثل ملح الطعام / كلوريد الصوديوم) توصيل الكهرباء بل محلولها له القدرة؟", a: "لأن لها قوة جذب كبيرة وبذلك تكون مقيدة الحركة وليست حرة" },
+      { ch: "فصل 3", q: "درجات انصهار وغليان البلورات الأيونية مرتفعة؟", a: "لأنها قوية نسبياً وتحتاج إلى كم هائل من الطاقة لتفكيكها بسبب قوة تجاذب الأيونات فيها كلما زادت قوة تجاذب الرابطة الأيونية كلما ازدادت درجات انصهارها وغليانها" },
+      { ch: "فصل 3", q: "تمتاز الكثير من البلورات ومنها الأحجار الكريمة بألوانها الزاهية؟", a: "بسبب وجود فلزات انتقالية داخل الشبكة البلورية" },
+      { ch: "فصل 3", q: "تمتاز البلورات الأيونية بالقوة والصلابة والهشاشة؟", a: "بسبب قوة التجاذب التي تثبت الأيونات في مكانها" },
+      { ch: "فصل 3", q: "عللي عند طرق المركبات الأيونية تتفتت البلورة إلى أجزاء؟", a: "لأن عند طرقها القوة الخارجية تحرك الأيونات المتشابهة بحيث تصبح مقابل بعضها البعض مما ينتج قوى تنافر التي تتغلب على قوى التجاذب مما يؤدي إلى كسر البلورة وهذا ما يجعل الروابط الأيونية هشة" },
+      { ch: "فصل 3", q: "عللي تكون الشحنة الكلية في وحدة الصيغة الكيميائية هي صفر؟", a: "لأنها تمثل البلورة بكاملها والتي تكون متعادلة كهربائياً" },
+      { ch: "فصل 3", q: "يُصنع من عنصر التنجستن فتيل المصباح الكهربائي وبعض أجزاء السفن الفضائية؟", a: "لأن درجة انصهاره عالية جداً" },
+      { ch: "فصل 3", q: "عللي درجات الانصهار ليست مرتفعة جداً كدرجات الغليان؟", a: "لأن الأيونات الموجبة والإلكترونات السالبة الحرة الحركة ليست بحاجة إلى طاقة كبيرة جداً لجعلها تتحرك بعضها فوق بعض" },
+      { ch: "فصل 3", q: "الفلزات قابلة للطرق والسحب؟", a: "لأن الفلزات متينة للغاية فهي ترتبط مع الإلكترونات الحرة وبصورة قوية ولا يمكن فصلها" },
+      { ch: "فصل 3", q: "تعد الفلزات موصلات جيدة للحرارة والكهرباء؟", a: "بسبب حركة إلكترونات التكافؤ الحرة." },
+      { ch: "فصل 3", q: "تمتاز الفلزات بالبريق واللمعان؟", a: "لأن عند سقوط ضوء على الفلزات تمتص الإلكترونات الحرة الضوء وتطلق فوتونات" },
+      { ch: "فصل 3", q: "درجة غليان الفلزات عالية جداً مقارنة بدرجة انصهارها؟", a: "لأن فصل الأيونات الموجبة والإلكترونات الحرة يحتاج إلى طاقة عالية جداً" },
+      { ch: "فصل 3", q: "عللي تمتاز الفلزات الانتقالية بأنها أكثر قوة من الفلزات القلوية والقلوية الأرضية؟", a: "لأن الفلزات الانتقالية لها عدد إلكترونات تكافؤ حرة أكثر" },
+      { ch: "فصل 3", q: "يستخدم الفولاذ أحد سبائك الحديد في دعائم هياكل العديد من المباني؟", a: "لأنه أكثر قوة ومقاوم للصدأ" },
+
+      // فصل 4
+      { ch: "فصل 4", q: "عللي لا تحقق (NO, NO₂, BrO₂, IO₂, ClO₂, ClO₃) القاعدة الثمانية؟", a: "لأن إلكترونات تكافئها الكلية فردية" },
+      { ch: "فصل 4", q: "لا يحقق BH₃ القاعدة الثمانية؟", a: "لأن حالة استقراره أقل من ثمانية إلكترونات" },
+      { ch: "فصل 4", q: "لا يحقق PCl₅ القاعدة الثمانية؟", a: "لأن حالة استقراره أكثر من ثمانية إلكترونات" },
+      { ch: "فصل 4", q: "عللي يزداد الميل الإلكتروني كلما اتجهنا في الجدول الدوري من اليسار إلى اليمين؟", a: "يزداد بسبب قوة جذب النواة للإلكترونات نقصان نصف القطر ويزداد أيضاً بزيادة الشحنة" },
+      { ch: "فصل 4", q: "عللي الجزيئات القطبية تنجذب للمجال الكهربائي؟", a: "لأنها ثنائية الأقطاب، ولها شحنات جزيئية مختلفة عند أطرافها، وتكون الكثافة الإلكترونية غير متساوية" },
+      { ch: "فصل 4", q: "عللي لا تنجذب الجزيئات غير القطبية للمجال الكهربائي؟", a: "لأن لا يوجد شحنات والكثافة الإلكترونية متساوية" },
+      { ch: "فصل 4", q: "عللي بعض الجزيئات تحتوي على روابط تساهمية قطبية لكن بعضها يكون غير قطبية؟", a: "يعود ذلك إلى شكل الجزيء إذا كان متماثل (محصلة العزم الكهربائي يساوي صفر) خطي أو رباعي الأوجه منتظم" },
+      { ch: "فصل 4", q: "فسري / يعد H₂O جزيء قطبي؟", a: "لأنه يحتوي على روابط قطبية بين H و O وشكل الجزيء منحنٍ وليس منتظم أي محصلة العزم الكهربائي لا تساوي صفر" },
+      { ch: "فصل 4", q: "يعد CO₂ جزيء غير قطبي؟", a: "لأن شكله متماثل (خطي) ويعني أن محصلة العزم الكهربائي تساوي صفر" },
+      { ch: "فصل 4", q: "يعد CCl₄ جزيء غير قطبي؟", a: "لأن شكله رباعي أوجه منتظم، متماثل أي أن محصلة العزم الكهربائي تساوي صفر" },
+      { ch: "فصل 4", q: "عللي ينحني مجرى الماء البطيء من الصنبور عندما يقترب منه بالون مشحون بالكهرباء الساكنة؟", a: "لأن جزيء الماء قطبي" },
+      { ch: "فصل 4", q: "يُعد الماء من أشهر المذيبات القطبية والجيدة للمركبات الأيونية؟", a: "لأن ينشأ قوة تجاذب بين الشحنات في المركبات وشحنات أقطاب الماء" },
+      { ch: "فصل 4", q: "لا تتكون رابطة هيدروجينية بين الـ H و Cl؟", a: "نتيجة لحجمه؛ لأن حجمه يؤثر والعنصر موجود في الدورة الثالثة أما باقي العناصر في الدورة الثانية (F, O, N)" },
+      { ch: "فصل 4", q: "تكون درجات انصهار المركبات الجزيئية التساهمية وغليانها منخفضة؟", a: "لأن قوى التجاذب بينها ضعيفة" },
+      { ch: "فصل 4", q: "الرابطة التساهمية حالتها الفيزيائية صلبة لينة؟", a: "لأن صلابة المواد تعتمد على القوى بين الجزيئات والرابطة التساهمية القوى بين جزيئاتها ضعيفة" },
+      { ch: "فصل 4", q: "عللي بعض المواد الصلبة تسمى بالمواد الصلبة التساهمية الشبكية؟", a: "لأن ذراتها ترتبط بشبكة من الروابط التساهمية مثل الألماس والكوارتز" },
+      { ch: "فصل 4", q: "عللي للألماس درجة انصهار عالية جداً؟", a: "لأنه شديد الترابط." },
+
+      // فصل 5
+      { ch: "فصل 5", q: "الألوان الفريدة في بعض المعادن؟", a: "ناتجة عن وجود الماء في المعدن" },
+      { ch: "فصل 5", q: "فسري لماذا تستعمل النقطة في صيغة الملح المائي؟", a: "تبين أن كتلة الماء تدخل في حساب الكتلة المولية لصيغة الملح المائي" },
+      { ch: "فصل 5", q: "يستعمل ملح كلوريد الكالسيوم كمجفف؟", a: "لأنه يمتص الماء بشدة" },
+      { ch: "فصل 5", q: "يشترط أن تكون المعادلة موزونة قبل أن تحدد النسب المولية؟", a: "لكي يتحقق قانون حفظ الكتلة" },
+      { ch: "فصل 5", q: "يستخدم الكيميائيون عادة مادة فائضة من مادة متفاعلة؟", a: "لكي يزيد من سرعة التفاعل، ولضمان استمرارية التفاعل حتى تنفد المادة المحددة" },
+      { ch: "فصل 5", q: "تتوقف التفاعلات الكيميائية قبل الاكتمال ولا تنتج كميات النواتج المتوقعة منها؟", a: "لأن قد تلتصق المواد المتفاعلة والناتجة على سطوح الأوعية أو تتبخر أو قد تترك بعض كميات المواد الصلبة على ورق الترشيح أو قد تفقد بسبب عملية التنقية." },
+      { ch: "فصل 5", q: "تتوقف التفاعلات بين مادتين متفاعلتين؟", a: "بسبب نفاذ إحدى المادتين المتفاعلتين" },
+      { ch: "فصل 5", q: "يتم قياس / حساب نسبة المردود المئوية؟", a: "لقياس أو معرفة فعالية وإنتاجية التفاعل" },
+
+      // فصل 6
+      { ch: "فصل 6", q: "عللي تكون قوى التجاذب والتنافر لجسيمات الغاز شبه معدومة؟", a: "لأنها متباعدة وحجم الجسيمات صغير جداً بالنسبة للفراغ بينهما" },
+      { ch: "فصل 6", q: "يعد التصادم بين جسيمات الغاز مرناً؟", a: "لأنها لا تفقد ولا تكتسب طاقة حركية ولكنها تنتقل بين الجسيمات أثناء التصادم" },
+      { ch: "فصل 6", q: "تختلف الطاقة الحركية للجسيمات؟", a: "لأن ليس لها السرعة نفسها" },
+      { ch: "فصل 6", q: "كثافة الغازات منخفضة؟", a: "لأن جسيماتها متباعدة جداً" },
+      { ch: "فصل 6", q: "عند ضغط وسادة البولسترين فإن حجمها يقل؟", a: "ذلك لأن المسافة بين الجزيئات كبيرة جداً لأن جسيماتها متباعدة جداً" },
+      { ch: "فصل 6", q: "تنتشر الغازات بسهولة؟", a: "لأن المسافة كبيرة بين الجزيئات وقوى التجاذب بين جسيمات الغاز تكاد تكون معدومة" },
+      { ch: "فصل 6", q: "عللي تكون جسيمات الهواء كثيرة بالقرب من سطح الأرض؟", a: "بسبب تأثير قوة الجاذبية الأرضية الكبير على سطح الأرض" },
+      { ch: "فصل 6", q: "تزداد قوى التشتت عبر مجموعة الهالوجينات كلما انتقلنا من الأعلى إلى الأسفل؟", a: "كلما انتقلنا إلى أسفل المجموعة كلما زاد عدد الإلكترونات، وبذلك تزداد قوى التشتت" },
+      { ch: "فصل 6", q: "يوجد الميثان (CH₄) غاز غير قطبي والماء (H₂O) سائل قطبي؟", a: "لأن الماء يكون روابط هيدروجينية بعكس الميثان" },
+      { ch: "فصل 6", q: "يوجد الأمونيا (NH₃) غاز بينما الماء (H₂O) سائل؟", a: "لأن الأكسجين في الماء (H₂O) ذات كهروسالبية أعلى من النيتروجين N في الأمونيا (NH₃) لذلك تكون قوة الرابطة الهيدروجينية في الماء أقوى من الأمونيا" },
+      { ch: "فصل 6", q: "عللي تكون كثافة السوائل أعلى من كثافة الغازات؟", a: "يعود ذلك إلى القوى بين الجزيئية التي تربط الجسيمات معاً ولأن جسيماتها متقاربة" },
+      { ch: "فصل 6", q: "عللي عند ضغط السوائل بالكاد يحدث تغير في حجمها (تغير صغير جداً)؟", a: "لأن جسيمات السائل متقاربة" },
+      { ch: "فصل 6", q: "عللي تصنف السوائل والغازات على أنها موائع؟", a: "بسبب قابليتها للانتشار والانسياب" },
+      { ch: "فصل 6", q: "عللي تضيف الشركات روائح مميزة للغاز؟", a: "لكي تحذر الناس عند تسرب غاز بحيث إن الغاز الطبيعي بلا رائحة وتمكنهم من معرفة مكان تسرب الغاز" },
+      { ch: "فصل 6", q: "عللي يستخدم في المختبر مادة الجليسرول لتشحيم الأدوات / يعد الجليسرول أو الجلسرين عالي اللزوجة؟", a: "لأنه يكون روابط هيدروجينية التي تزيد قوى التجاذب بين الجزيئات (علاقة طردية مع اللزوجة)" },
+      { ch: "فصل 6", q: "الماء له توتر سطحي عالٍ عكس الميثان؟", a: "بسبب الروابط الهيدروجينية التي يمتلكها الماء، إن له قدرة على تكوين روابط هيدروجينية متعددة تزيد من قوة تجاذب الجسيمات" },
+      { ch: "فصل 6", q: "سبب استخدام الماء والصابون معاً لتنظيف الملابس؟", a: "لأن الصابون يفكك ويكسر الروابط الهيدروجينية في الماء مما يقلل من التوتر السطحي له" },
+      { ch: "فصل 6", q: "الماء لوحده لا يمكنه انتزاع الأوساخ الدهنية؟", a: "لأن جسيمات الأوساخ لا تستطيع اختراق سطح الماء ولهذا يجب استخدام عوامل لخفض التوتر السطحي مثل الصابون" },
+      { ch: "فصل 6", q: "عللي سطح الماء في الأنبوب على صورة سطح مقعر؟", a: "لأن قوى التلاصق أقوى من قوى التماسك" },
+      { ch: "فصل 6", q: "عللي سطح الزئبق في الأنبوب على صورة سطح محدب؟", a: "لأن قوى التماسك أقوى من قوى التلاصق" },
+      { ch: "فصل 6", q: "عللي كثافة الثلج أقل من كثافة الماء؟", a: "لأن جزيئات الثلج تكون أربع روابط هيدروجينية مع أربعة جزيئات أخرى أقل تقارباً وترابطاً على العكس في الماء السائل أكثر ترابطاً." },
+      { ch: "فصل 6", q: "عللي السكر صلب في درجة حرارة الغرفة والماء سائل بالرغم من أن كلاهما مواد صلبة جزيئية؟", a: "لأن كتلة السكر الجزيئية كبيرة" },
+      { ch: "فصل 6", q: "كمية الطاقة اللازمة لصهر الثلج تكون عالية نسبياً؟", a: "لأن الروابط الهيدروجينية الموجودة في جسيمات الماء قوية" },
+      { ch: "فصل 6", q: "من الصعب تحديد درجة الانصهار بشكل دقيق للمواد غير المتبلورة؟", a: "لأنها قد تنصهر عند درجات حرارة أعلى من درجات انصهارها وذلك لا يتم عند درجة حرارة ثابتة بسبب عشوائية تركيبها." },
+      { ch: "فصل 6", q: "عللي يفضل الجليد الجاف على الثلج العادي في تبريد اللحوم ومشتقاتها؟", a: "لأن الثلج العادي يتلف اللحم لأنه يمر بالحالة السائلة بعكس الجليد الجاف" },
+
+      // فصل 7
+      { ch: "فصل 7", q: "لا ينطبق قانون مبدأ أفوجادرو على السوائل والمواد الصلبة؟", a: "لأن الغازات جسيماتها متباعدة جداً لذلك يكون تأثير الحجم قليل جداً لذا بالكاد لا يؤثر بينما السوائل متقاربة والصلبة متراصة فيحدث تأثير في الحجم أكبر" },
+      { ch: "فصل 7", q: "يستخدم ثاني أكسيد الكربون لإطفاء الحرائق بدل الأكسجين / يحل محل الأكسجين في إطفاء الحرائق؟", a: "لأنه لا يشتعل ويعمل عمل مبرد وكثافته أكبر من كثافة الأكسجين" },
+      { ch: "فصل 7", q: "عللي لا يوجد غاز مثالي في الطبيعة؟", a: "لأن جسيمات الغاز لها حجم وإن كان صغيراً وتوجد بينها قوى تجاذب" },
+      { ch: "فصل 7", q: "عللي يسلك غاز الهيليوم سلوك الغاز المثالي بينما بخار الماء لا يسلك سلوك الغاز المثالي؟", a: "لأن الهيليوم غير قطبي وقوى التجاذب ضعيفة جداً لكن بخار الماء جزيء قطبي وقوى التجاذب قوية" },
+      { ch: "فصل 7", q: "عللي لا حاجة لتحديد درجة الحرارة والضغط في الحسابات الكيميائية؟", a: "لأن بعد الخلط سيكون كلا الغازين في نفس درجة الحرارة والضغط" }
+    ];
+
+    const PRAISE = [
+      "مبدعة! إجابة دقيقة وواضحة، استمري على هذا التركيز.",
+      "ممتازة جداً! أحسنتِ فهم وتعليل السؤال.",
+      "رائعة! خطوة ممتازة نحو الدرجة الكاملة بإذن الله."
+    ];
+    const ENCOURAGE = [
+      "ولا يهمك، خطأ اليوم يثبّت المعلومة لبكرة — اقرئي التعليل الصحيح وكمّلي!",
+      "محاولة طيبة! كل سؤال تراجعينه يقربك أكثر للإتقان.",
+      "لا تشيلي هم، ركزي على السبب العلمي في الشرح وراح تتذكرينها بسهولة."
+    ];
+
+    let activeQuestions = [];
+    let idx = 0;
+    let score = 0;
+    let mistakes = [];
+
+    function closeModal() {
+      document.getElementById("fatihah-modal").classList.add("hidden");
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function goHome() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-home").classList.remove("hidden");
+    }
+
+    function startGame() {
+      const ch = document.getElementById("sel-chapter").value;
+      const mode = document.getElementById("sel-mode").value;
+      activeQuestions = ch === "ALL" ? BANK.slice() : BANK.filter(item => item.ch === ch);
+      if (mode === "shuffle") activeQuestions = shuffle(activeQuestions);
+
+      idx = 0;
+      score = 0;
+      mistakes = [];
+
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function buildOptions(item) {
+      let pool = BANK.filter(x => x.ch === item.ch && x.a !== item.a).map(x => x.a);
+      if (pool.length < 3) {
+        pool = pool.concat(BANK.filter(x => x.ch !== item.ch && x.a !== item.a).map(x => x.a));
+      }
+      const distractors = shuffle(pool).slice(0, 3);
+      return shuffle([item.a, ...distractors]);
+    }
+
+    function renderQuestion() {
+      const item = activeQuestions[idx];
+      const total = activeQuestions.length;
+      document.getElementById("lbl-progress").textContent = `السؤال ${idx + 1} من ${total}`;
+      document.getElementById("lbl-score").textContent = `الصحيح: ${score}`;
+      document.getElementById("progress-fill").style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+      document.getElementById("lbl-chapter").textContent = item.ch;
+      document.getElementById("lbl-question").textContent = item.q;
+
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback hidden";
+      fb.innerHTML = "";
+      document.getElementById("btn-next").classList.add("hidden");
+
+      const optsContainer = document.getElementById("options");
+      optsContainer.innerHTML = "";
+      const options = buildOptions(item);
+      options.forEach(text => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        b.textContent = text;
+        b.onclick = () => chooseAnswer(b, text, item, options);
+        optsContainer.appendChild(b);
+      });
+    }
+
+    function chooseAnswer(btn, chosen, item) {
+      const buttons = document.querySelectorAll(".opt");
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === item.a) b.classList.add("correct");
+      });
+
+      const fb = document.getElementById("feedback");
+      fb.classList.remove("hidden");
+
+      if (chosen === item.a) {
+        score++;
+        fb.classList.add("ok");
+        fb.innerHTML = `<strong>إجابة صحيحة!</strong> ${PRAISE[idx % PRAISE.length]}`;
+      } else {
+        btn.classList.add("wrong");
+        mistakes.push({ item, chosen });
+        fb.classList.add("bad");
+        fb.innerHTML =
+          `<strong>إجابة خاطئة.</strong> ${ENCOURAGE[idx % ENCOURAGE.length]}<br>` +
+          `<strong>التعليل الصحيح:</strong> ${item.a}`;
+      }
+
+      document.getElementById("lbl-score").textContent = `الصحيح: ${score}`;
+      document.getElementById("btn-next").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      idx++;
+      if (idx < activeQuestions.length) renderQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+
+      const total = activeQuestions.length;
+      const pct = Math.round((score / total) * 100);
+      document.getElementById("svg-pct").textContent = `${pct}%`;
+
+      let title = "بداية موفقة";
+      let msg = "راجعي الأخطاء وأعيدي الجولة لرفع نتيجتك.";
+      if (pct >= 90) {
+        title = "إتقان ممتاز لأسئلة عللي!";
+        msg = "أداء رائع جداً، استمري على هذا المستوى.";
+      } else if (pct >= 70) {
+        title = "نتيجة قوية جداً";
+        msg = "أحسنتِ، مراجعة بسيطة للأخطاء وتوصلين للدرجة الكاملة.";
+      }
+      document.getElementById("award-title").textContent = `${title} (${score}/${total})`;
+      document.getElementById("award-msg").textContent = msg;
+
+      const box = document.getElementById("review-box");
+      if (!mistakes.length) {
+        box.innerHTML = `<div class="feedback ok"><strong>ما شاء الله!</strong> لا توجد أخطاء في هذه الجولة.</div>`;
+        return;
+      }
+      box.innerHTML = `<h3>مراجعة الأخطاء (${mistakes.length})</h3>` + mistakes.map(m => `
+        <div class="review-item">
+          <div><strong>${m.item.ch}: ${m.item.q}</strong></div>
+          <div style="color: #b91c1c; font-size: 0.92rem;">اختيارك: ${m.chosen}</div>
+          <div style="color: #15803d; font-size: 0.94rem;"><strong>الصحيح:</strong> ${m.item.a}</div>
+        </div>
+      `).join("");
+    }
+  
+  </script>
+</body>
+</html>

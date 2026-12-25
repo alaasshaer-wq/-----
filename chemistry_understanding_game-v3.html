@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة الفهم والتطبيق الشاملة — كيمياء ثاني ثانوي — آلاء الشاعر</title>
+  <style>
+
+    :root {
+      --bg: #eff6ff;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --soft: #dbeafe;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --ok-bg: #ecfdf5;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --border: #bfdbfe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .wrap { max-width: 960px; margin: 24px auto; padding: 0 16px 48px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.08);
+      margin-bottom: 18px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.65rem; color: var(--primary-dark); }
+    h3 { color: var(--primary-dark); margin: 14px 0 8px; }
+    .intro { color: var(--muted); margin: 0 0 16px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 18px; align-items: center; }
+    select { padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border); font-size: 0.95rem; background: #fff; color: var(--text); }
+    .btn { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.secondary { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--primary); }
+    .topbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 700; color: var(--primary-dark); }
+    .progress-bar { width: 100%; height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; }
+    .options { display: grid; gap: 10px; margin: 14px 0; }
+    .opt { text-align: right; padding: 12px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; font-size: 0.98rem; cursor: pointer; line-height: 1.6; }
+    .opt:hover:not(:disabled) { background: var(--soft); border-color: var(--primary); }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 700; }
+    .feedback { border-radius: 14px; padding: 16px; margin-top: 14px; border-right: 5px solid var(--primary); background: var(--soft); }
+    .feedback.ok { background: var(--ok-bg); border-right-color: var(--ok); }
+    .feedback.bad { background: var(--bad-bg); border-right-color: var(--bad); }
+    .hidden { display: none !important; }
+    .award { text-align: center; padding: 18px; border-radius: 16px; background: var(--soft); margin: 14px 0; }
+    .review-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+    /* بطاقة الملخص والقوانين */
+    details.guide { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 16px; background: #f8fbff; margin-bottom: 14px; }
+    details.guide summary { font-weight: 800; color: var(--primary-dark); cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; background: #fff; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; }
+    th { background: var(--soft); color: var(--primary-dark); }
+    /* نافذة سورة الفاتحة */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .modal-box { position: relative; background: #ffffff; border: 2px solid var(--primary); border-radius: 20px; max-width: 540px; width: 100%; padding: 28px 22px 22px; text-align: center; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24); }
+    .modal-close { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--soft); color: var(--primary-dark); font-size: 18px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { background: var(--primary); color: #fff; }
+    .salawat-banner { background: var(--soft); color: var(--primary-dark); border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 1rem; margin-bottom: 12px; }
+    .surah-title { color: var(--primary-dark); font-size: 1.25rem; font-weight: 800; margin: 0 0 10px; }
+    .surah-text { font-size: 1.12rem; line-height: 2; color: #0f172a; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .dedication { font-size: 0.96rem; color: var(--primary-dark); font-weight: 700; margin: 0; line-height: 1.7; }
+    .footer-dua { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); }
+  
+    /* Clean modal close styling */
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid #bfdbfe;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 10001;
+    }
+    .modal-close:hover {
+      background: #1d4ed8;
+      color: #fff;
+    }
+  
+    /* إغلاق نافذة البداية دون JavaScript: زر ابدأ أو الضغط خارج المربع */
+    .modal-state {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #fatihah-state:not(:checked) + #fatihah-modal {
+      display: none !important;
+    }
+    .modal-overlay { position: fixed; }
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      display: block;
+      cursor: pointer;
+      z-index: 0;
+    }
+    .modal-box { z-index: 1; }
+    .modal-start {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 30px;
+      border-radius: 12px;
+      background: var(--primary, #2563eb);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+    .modal-start:active { transform: scale(.98); }
+
+  </style>
+</head>
+<body>
+  <input type="checkbox" id="fatihah-state" class="modal-state" checked aria-hidden="true">
+  <div id="fatihah-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="surah-heading">
+    <label class="modal-backdrop" for="fatihah-state" aria-label="إغلاق النافذة بالضغط خارجها"></label>
+    <div class="modal-box">
+      <div class="salawat-banner">قبل البدء صلِّ على محمد وآل محمد للتوفيق</div>
+      <h2 id="surah-heading" class="surah-title">سورة الفاتحة</h2>
+      <div class="surah-text">
+        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾<br>
+        الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾<br>
+        إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾<br>
+        صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾
+      </div>
+      <p class="dedication">
+        ثواب لأم البنين بنية التوفيق والنجاح<br>
+        وادعوا لي معاكم — زميلتكم آلاء الشاعر
+      </p>
+      <label class="modal-start" for="fatihah-state">ابدأ المذاكرة</label>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="screen-home" class="card">
+      <div class="badge">كيمياء ثاني ثانوي • لعبة الفهم والتطبيق والحسابات الموسّعة</div>
+      <h1>لعبة الفهم والتطبيق والجداول والحسابات</h1>
+      <p class="intro">
+        هذه اللعبة أنشأتها الطالبة <strong>آلاء الشاعر</strong> لزيادة الفهم وتسهيل الحفظ في مادة الكيمياء. تم توسيعها لتشمل التوزيع الإلكتروني، الأملاح المائية وغير المائية، أشكال الجزيئات VSEPR، المادة المحددة والمردود، الصيغة الأولية والجزيئية، مقارنة أنواع الروابط، وضغط الغازات (STP، المثالي، وغير المثالي) مع خطوات الحل الكاملة.
+      </p>
+
+      <details class="guide">
+        <summary>ملخص سريع: مقارنة أنواع الروابط + قوانين الضغط والحسابات (اضغطي للفتح)</summary>
+        <h3>مقارنة بين أنواع الروابط الكيميائية</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>نوع الرابطة</th>
+              <th>كيف تتكون؟</th>
+              <th>شروطها</th>
+              <th>الخواص والأمثلة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>أيونية</strong></td>
+              <td>انتقال إلكترون من فلز إلى لافلز وتجاذب كهربائي بين الأيون الموجب والسالب</td>
+              <td>فرق كهروسالبية كبير (&gt; 1.7)، فلز + لافلز</td>
+              <td>انصهار عالٍ، هشة، موصلة في المحلول/المصهور (NaCl)</td>
+            </tr>
+            <tr>
+              <td><strong>تساهمية غير قطبية</strong></td>
+              <td>مشاركة متساوية للإلكترونات بين ذرتين متماثلتين أو متقاربتين</td>
+              <td>فرق كهروسالبية من 0 إلى 0.4، لافلز + لافلز</td>
+              <td>لا تنجذب للمجال الكهربائي، انصهار منخفض (O₂, CH₄)</td>
+            </tr>
+            <tr>
+              <td><strong>تساهمية قطبية</strong></td>
+              <td>مشاركة غير متساوية للإلكترونات فتنشأ شحنة جزئية (δ⁺ و δ⁻)</td>
+              <td>فرق كهروسالبية بين 0.4 و 1.7، لافلز + لافلز</td>
+              <td>تنجذب للمجال الكهربائي (H₂O, HCl, NH₃)</td>
+            </tr>
+            <tr>
+              <td><strong>فلزية</strong></td>
+              <td>تجاذب بين الأيونات الموجبة للفلز وبحر الإلكترونات الحرة</td>
+              <td>ذرات فلزية تمتلك إلكترونات تكافؤ حرة</td>
+              <td>موصلة للحرارة والكهرباء، قابلة للطرق والسحب، لامعة (Fe, Cu)</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>ملخص قوانين الغازات والضغط (STP والمثالي وغير المثالي)</h3>
+        <ul>
+          <li><strong>الظروف المعيارية STP:</strong> الضغط $P = 1\text{ atm} = 101.3\text{ kPa} = 760\text{ mmHg}$، الحرارة $T = 0^\circ\text{C} = 273\text{ K}$، وحجم المول الواحد = $22.4\text{ L}$.</li>
+          <li><strong>قانون الغاز المثالي:</strong> $PV = nRT$ حيث $R = 0.0821\text{ L·atm/(mol·K)}$.</li>
+          <li><strong>كيف نفرّق بين الغاز المثالي وغير المثالي؟</strong> المثالي افتراضي (حجم جسيماته مهمل وقوى التجاذب صفر). الغاز الحقيقي يكون غير مثالي عند <strong>الضغط العالي والحرارة المنخفضة</strong> أو إذا كان <strong>قطبياً</strong> مثل بخار الماء $H_2O$، بينما الغاز غير القطبي مثل $He$ يقترب من المثالي.</li>
+        </ul>
+      </details>
+
+      <div class="controls">
+        <label for="sel-section"><strong>اختاري القسم:</strong></label>
+        <select id="sel-section">
+          <option value="ALL">كل الأقسام (36 سؤالاً تطبيقياً مفصلاً)</option>
+          <option value="التوزيع الإلكتروني">التوزيع الإلكتروني والغاز النبيل</option>
+          <option value="الأملاح المائية">الأملاح المائية وغير المائية</option>
+          <option value="أشكال VSEPR">أشكال الجزيئات VSEPR والتهجين</option>
+          <option value="المادة المحددة والمردود">المادة المحددة للتفاعل والمردود</option>
+          <option value="الصيغة الأولية والجزيئية">الصيغة الأولية والجزيئية</option>
+          <option value="مقارنة الروابط">التفرقة بين أنواع الروابط</option>
+          <option value="الضغط والغازات">الضغط (STP والمثالي وغير المثالي)</option>
+        </select>
+        <label for="sel-mode"><strong>الترتيب:</strong></label>
+        <select id="sel-mode">
+          <option value="order">بالترتيب</option>
+          <option value="shuffle">عشوائي</option>
+        </select>
+      </div>
+      <button type="button" class="btn" onclick="startGame()">ابدأ</button>
+      <div class="footer-dua">اللهم صلِّ على محمد وآل محمد • بالتوفيق للجميع.</div>
+    </section>
+
+    <section id="screen-game" class="card hidden">
+      <div class="topbar">
+        <span id="lbl-progress"></span>
+        <span id="lbl-score"></span>
+      </div>
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <div class="badge" id="lbl-section"></div>
+      <h2 id="lbl-question" style="margin: 6px 0 12px; font-size: 1.2rem;"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback hidden"></div>
+      <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="btn-next" class="btn hidden" onclick="nextQuestion()">السؤال التالي</button>
+        <button type="button" class="btn secondary" onclick="goHome()">العودة للرئيسية</button>
+      </div>
+    </section>
+
+    <section id="screen-result" class="card hidden">
+      <h1>انتهت الجولة!</h1>
+      <div class="award">
+        <svg width="112" height="112" viewBox="0 0 112 112" aria-label="شارة التقدير">
+          <circle cx="56" cy="56" r="46" fill="#ffffff" stroke="#1d4ed8" stroke-width="7" />
+          <text id="svg-pct" x="56" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#1e3a8a">0%</text>
+        </svg>
+        <h2 id="award-title" style="margin: 10px 0 4px; color: var(--primary-dark);"></h2>
+        <p id="award-msg" style="margin: 0; color: var(--muted);"></p>
+      </div>
+      <div id="review-box"></div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+        <button type="button" class="btn" onclick="startGame()">إعادة الجولة</button>
+        <button type="button" class="btn secondary" onclick="goHome()">تغيير القسم</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // نافذة البداية تعمل دون JavaScript عبر checkbox وlabel.
+const BANK = [
+      // التوزيع الإلكتروني (5 أسئلة)
+      {
+        sec: "التوزيع الإلكتروني",
+        q: "عنصر عدده الذري 17 (Cl): ما الغاز النبيل الأنسب لاختصار توزيعه الإلكتروني؟",
+        options: ["[Ne] 3s² 3p⁵", "[Ar] 4s² 3p⁵", "[He] 2s² 2p⁵", "[Kr] 5s² 4p⁵"],
+        ans: 0,
+        steps: "1) نختار أقرب غاز نبيل عدده الذري أقل من 17 وهو النيون Ne (10). 2) نكمل الـ 7 إلكترونات المتبقية في المستوى الثالث: 3s² 3p⁵."
+      },
+      {
+        sec: "التوزيع الإلكتروني",
+        q: "عنصر توزيعه الإلكتروني ينتهي بـ 3s² 3p⁴: ما رقم دورته ومجموعته وعدد تأكسده؟",
+        options: ["الدورة 3، المجموعة 16، عدد التأكسد -2", "الدورة 4، المجموعة 14، عدد التأكسد +4", "الدورة 3، المجموعة 6، عدد التأكسد +2", "الدورة 2، المجموعة 16، عدد التأكسد -2"],
+        ans: 0,
+        steps: "1) أعلى رقم مستوى رئيسي = 3 (الدورة 3). 2) إلكترونات التكافؤ = 2+4 = 6، وبما أنه في الفئة p نضيف 10 فتصبح المجموعة 16. 3) يحتاج إلكترونين للاستقرار فيكون عدد تأكسده -2."
+      },
+      {
+        sec: "التوزيع الإلكتروني",
+        q: "عنصر عدده الذري 20 (Ca): ما التوزيع الصحيح باستخدام الغاز النبيل وما نوع أيونه؟",
+        options: ["[Ar] 4s² — يكوّن أيون Ca²⁺", "[Ne] 3s² — يكوّن أيون Ca²⁻", "[Ar] 4s¹ — يكوّن أيون Ca⁺", "[Kr] 5s² — يكوّن أيون Ca²⁺"],
+        ans: 0,
+        steps: "1) أقرب غاز نبيل أقل من 20 هو الأرجون Ar (18). 2) يتبقى إلكترونان في 4s². 3) فلز من المجموعة 2 يفقد إلكترونين فيكون أيون موجب Ca²⁺."
+      },
+      {
+        sec: "التوزيع الإلكتروني",
+        q: "كم عدد إلكترونات التكافؤ والرمز النقطي (لويس) لعنصر النيتروجين N (7)؟",
+        options: ["5 إلكترونات تكافؤ (زوج واحد + 3 منفردة)", "3 إلكترونات تكافؤ", "7 إلكترونات تكافؤ", "2 إلكترون تكافؤ"],
+        ans: 0,
+        steps: "1) توزيع N: 1s² 2s² 2p³. 2) المستوى الأخير هو الثاني وفيه 2+3 = 5 إلكترونات تكافؤ. 3) نوزعها فرادى أولاً ثم نزاوج الخامس."
+      },
+      {
+        sec: "التوزيع الإلكتروني",
+        q: "عنصر عدده الذري 11 (Na) ووزّعناه [Ne] 3s¹: ما موقعه ونوع الرابطة المتوقعة مع Cl؟",
+        options: ["الدورة 3، المجموعة 1 — رابطة أيونية", "الدورة 2، المجموعة 11 — رابطة تساهمية", "الدورة 3، المجموعة 2 — رابطة فلزية", "الدورة 1، المجموعة 3 — رابطة أيونية"],
+        ans: 0,
+        steps: "1) أعلى مستوى = 3 (الدورة 3)، إلكترونات التكافؤ = 1 (المجموعة 1). 2) فلز نشط مع لافلز Cl يعطي رابطة أيونية."
+      },
+
+      // الأملاح المائية وغير المائية (5 أسئلة)
+      {
+        sec: "الأملاح المائية",
+        q: "ما خطوات إيجاد صيغة الملح المائي تجريبياً من كتلة العينة قبل وبعد التسخين؟",
+        options: [
+          "1) حساب كتلة الماء = قبل - بعد ← 2) مولات الماء ومولات الملح اللامائي ← 3) قسمة المولين على الأصغر",
+          "1) قسمة كتلة العينة على 18 مباشرة",
+          "1) ضرب كتلة الملح اللامائي في الكتلة المولية للماء",
+          "1) جمع الكتلتين معاً وقسمتهما على 2"
+        ],
+        ans: 0,
+        steps: "التسخين يبخر الماء فقط؛ لذلك الفرق بين الكتلتين يساوي كتلة الماء، ثم نحول كلا الكتلتين إلى مولات ونقسم على أصغر عدد مولات."
+      },
+      {
+        sec: "الأملاح المائية",
+        q: "عينة ملح مائي كتلتها 10 g، بعد التسخين أصبحت كتلة الملح غير المائي 6.4 g: ما كتلة الماء المفقود؟",
+        options: ["3.6 g", "16.4 g", "6.4 g", "1.8 g"],
+        ans: 0,
+        steps: "كتلة الماء = كتلة الملح المائي (10 g) - كتلة الملح اللامائي (6.4 g) = 3.6 g."
+      },
+      {
+        sec: "الأملاح المائية",
+        q: "إذا نتج من الحساب أن مولات الماء = 0.2 mol ومولات الملح اللامائي = 0.04 mol: ما قيمة (x) في الصيغة؟",
+        options: ["x = 5 (خماسي الماء)", "x = 2 (ثنائي الماء)", "x = 4 (رباعي الماء)", "x = 1 (أحادي الماء)"],
+        ans: 0,
+        steps: "x = مولات الماء ÷ مولات الملح اللامائي = 0.2 ÷ 0.04 = 5، لذا يكون الملح خماسي الماء."
+      },
+      {
+        sec: "الأملاح المائية",
+        q: "ما الفرق بين صيغة الملح المائي وصيغة الملح غير المائي؟",
+        options: [
+          "المائي يحتوي على جزيئات ماء مرتبطة بنقطة مثل CuSO₄·5H₂O، وغير المائي بدون ماء CuSO₄",
+          "كلاهما يحتوي على نفس عدد جزيئات الماء",
+          "غير المائي يحتوي على نقطة وماء، والمائي بدون ماء",
+          "لا يوجد فرق في الكتلة المولية بينهما"
+        ],
+        ans: 0,
+        steps: "النقطة (·) تعني أن جزيئات الماء جزء من البلورة وتُحسب كتلتها ضمن الكتلة المولية للملح المائي."
+      },
+      {
+        sec: "الأملاح المائية",
+        q: "إذا كانت صيغة الملح المائي MgSO₄·7H₂O: ما اسمه الصحيح؟",
+        options: ["كبريتات المغنيسيوم سباعي الماء", "كبريتات المغنيسيوم خماسي الماء", "كبريتات المغنيسيوم سداسي الماء", "كبريتيد المغنيسيوم ثنائي الماء"],
+        ans: 0,
+        steps: "MgSO₄ هي كبريتات المغنيسيوم، والرقم 7 يقابله المقطع «سباعي الماء»."
+      },
+
+      // أشكال الجزيئات VSEPR (5 أسئلة)
+      {
+        sec: "أشكال VSEPR",
+        q: "في جزيء H₂O (ذرة مركزية O مرتبطة بذرتي H ولديها زوجان غير رابطين): ما الشكل والتهجين والزاوية والقطبية؟",
+        options: ["منحنٍ — sp³ — ~104.5° — قطبي", "خطي — sp — 180° — غير قطبي", "مثلث مستوٍ — sp² — 120° — غير قطبي", "هرم ثلاثي — sp³ — 107.3° — قطبي"],
+        ans: 0,
+        steps: "عدد الأزواج الكلي = 4 (2 رابطة + 2 غير رابطة)، إذن التهجين sp³، والتنافر القوي للزوجين غير الرابطين يضغط الزاوية إلى ~104.5° ويجعله منحنياً قطبياً."
+      },
+      {
+        sec: "أشكال VSEPR",
+        q: "جزيء NH₃ (3 أزواج رابطة + زوج واحد غير رابط): ما الشكل الهندسي والزاوية؟",
+        options: ["مثلث هرمي — 107.3° — قطبي", "مثلث مستوٍ — 120° — غير قطبي", "رباعي الأوجه — 109.5° — غير قطبي", "منحنٍ — 104.5° — قطبي"],
+        ans: 0,
+        steps: "4 أزواج حول N (تهجين sp³)، وجود زوج واحد غير رابط يدفع الروابط للأسفل فيتكون شكل مثلث هرمي بزاوية 107.3° وجزيء قطبي."
+      },
+      {
+        sec: "أشكال VSEPR",
+        q: "جزيء CO₂ (رابطتان مزدوجتان، 0 أزواج غير رابطة على C): ما الشكل والتهجين والقطبية؟",
+        options: ["خطي — sp — 180° — غير قطبي", "منحنٍ — sp³ — 104.5° — قطبي", "مثلث مستوٍ — sp² — 120° — قطبي", "رباعي الأوجه — sp³ — 109.5° — غير قطبي"],
+        ans: 0,
+        steps: "منطقتا كثافة إلكترونية فقط حول الكربون، فالتهجين sp والشكل خطي متماثل (محصلة العزم = صفر)، لذا هو غير قطبي رغم قطبية روابطه."
+      },
+      {
+        sec: "أشكال VSEPR",
+        q: "جزيء CH₄ (4 أزواج رابطة، 0 أزواج غير رابطة): ما الشكل والتهجين والزاوية؟",
+        options: ["رباعي الأوجه منتظم — sp³ — 109.5° — غير قطبي", "مثلث هرمي — sp³ — 107.3° — قطبي", "مثلث مستوٍ — sp² — 120° — غير قطبي", "خطي — sp — 180° — غير قطبي"],
+        ans: 0,
+        steps: "4 أزواج رابطة متماثلة حول الكربون تعطي تهجين sp³ وشكل رباعي الأوجه منتظم بزاوية 109.5° ويكون غير قطبي."
+      },
+      {
+        sec: "أشكال VSEPR",
+        q: "جزيء BF₃ (3 أزواج رابطة، 0 أزواج غير رابطة على B): ما الشكل والتهجين والزاوية؟",
+        options: ["مثلث مستوٍ — sp² — 120° — غير قطبي", "مثلث هرمي — sp³ — 107.3° — قطبي", "خطي — sp — 180° — غير قطبي", "منحنٍ — sp³ — 104.5° — قطبي"],
+        ans: 0,
+        steps: "3 مناطق ارتباط فقط حول البورون دون أزواج غير رابطة = تهجين sp² وشكل مثلث مستوٍ بزاوية 120°."
+      },
+
+      // المادة المحددة والمردود (5 أسئلة)
+      {
+        sec: "المادة المحددة والمردود",
+        q: "ما تعريف «المادة المحددة للتفاعل»؟",
+        options: [
+          "المادة المتفاعلة التي تُستهلك كلياً أولاً وتحدد كمية الناتج المتكوّن",
+          "المادة التي تتبقى بعد توقف التفاعل",
+          "المادة الناتجة الفعلية في المختبر",
+          "المادة المحفزة التي تسرع التفاعل"
+        ],
+        ans: 0,
+        steps: "المادة المحددة تنفد تماماً فيتوقف التفاعل، بينما المادة المتبقية تسمى «المادة الفائضة»."
+      },
+      {
+        sec: "المادة المحددة والمردود",
+        q: "ما القانون الصحيح لحساب «نسبة المردود المئوية»؟",
+        options: [
+          "(المردود الفعلي ÷ المردود النظري) × 100",
+          "(المردود النظري ÷ المردود الفعلي) × 100",
+          "المردود الفعلي × المردود النظري",
+          "المردود النظري - المردود الفعلي"
+        ],
+        ans: 0,
+        steps: "المردود الفعلي (من التجربة) يُقسم على المردود النظري (المحسوب من المعادلة الموزونة) ثم يُضرب في 100."
+      },
+      {
+        sec: "المادة المحددة والمردود",
+        q: "إذا كان المردود النظري لتفاعل 50 g، والمردود الفعلي 40 g: كم تبلغ نسبة المردود المئوية؟",
+        options: ["80%", "125%", "90%", "10%"],
+        ans: 0,
+        steps: "نسبة المردود = (40 ÷ 50) × 100 = 0.8 × 100 = 80%."
+      },
+      {
+        sec: "المادة المحددة والمردود",
+        q: "في التفاعل 2H₂ + O₂ → 2H₂O: إذا تفاعل 4 mol من H₂ مع 3 mol من O₂، ما المادة المحددة؟",
+        options: ["H₂ (وتبقى 1 mol من O₂ فائضة)", "O₂ (وتبقى 1 mol من H₂ فائضة)", "كلاهما ينفد معاً", "H₂O"],
+        ans: 0,
+        steps: "كل 2 mol H₂ تحتاج 1 mol O₂. إذن 4 mol H₂ تحتاج 2 mol O₂ فقط. يتبقى 1 mol من O₂ فائضة، لذا H₂ هي المحددة."
+      },
+      {
+        sec: "المادة المحددة والمردود",
+        q: "لماذا غالباً يكون المردود الفعلي أقل من المردود النظري؟",
+        options: [
+          "بسبب فقد جزء من المادة على جدران الأوعية أو ورق الترشيح أو التبخر",
+          "لأن المعادلة الموزونة خاطئة دائماً",
+          "لأن المادة المحددة تتضاعف أثناء التجربة",
+          "لأن قانون حفظ الكتلة لا ينطبق في المختبر"
+        ],
+        ans: 0,
+        steps: "الظروف المخبرية تؤدي إلى التصاق بعض المادة أو تبخرها أو تفاعلات جانبية فيقل الفعلي عن النظري."
+      },
+
+      // الصيغة الأولية والجزيئية (5 أسئلة)
+      {
+        sec: "الصيغة الأولية والجزيئية",
+        q: "ما الترتيب الصحيح لخطوات إيجاد الصيغة الأولية من النسب المئوية للعناصر؟",
+        options: [
+          "1) اعتبار النسبة جرامات ← 2) تحويل لجرامات إلى مولات ← 3) القسمة على أصغر مولات للحصول على نسب صحيحة",
+          "1) ضرب النسب المئوية في الكتلة المولية مباشرة",
+          "1) قسمة الكتلة المولية على 100 ثم الضرب في 2",
+          "1) جمع النسب المئوية وطرحها من الكتلة الذرية"
+        ],
+        ans: 0,
+        steps: "نحوّل % إلى g، ثم نقسم كل كتلة على الكتلة المولية للعنصر للحصول على المولات، ثم نقسم جميع المولات على أصغر قيمة."
+      },
+      {
+        sec: "الصيغة الأولية والجزيئية",
+        q: "كيف نجد الصيغة الجزيئية انطلاقاً من الصيغة الأولية؟",
+        options: [
+          "نحسب المضاعف n = الكتلة المولية للمركب ÷ الكتلة المولية للصيغة الأولية، ثم نضرب الصيغة الأولية في n",
+          "نقسم الكتلة المولية للصيغة الأولية على عدد الذرات",
+          "نضيف ذرة كربون وذرتي هيدروجين",
+          "الصيغة الجزيئية تساوي الأولية دائماً"
+        ],
+        ans: 0,
+        steps: "الصيغة الجزيئية = (الصيغة الأولية) × n، حيث n = الكتلة المولية التجريبية ÷ كتلة الصيغة الأولية."
+      },
+      {
+        sec: "الصيغة الأولية والجزيئية",
+        q: "مركب صيغته الأولية CH₂O (كتلتها المولية 30 g/mol) وكتلته المولية الفعلية 180 g/mol: ما صيغته الجزيئية؟",
+        options: ["C₆H₁₂O₆", "C₂H₄O₂", "C₃H₆O₃", "CH₂O"],
+        ans: 0,
+        steps: "n = 180 ÷ 30 = 6. نضرب ذرات الصيغة الأولية في 6: (CH₂O) × 6 = C₆H₁₂O₆ (الجلوكوز)."
+      },
+      {
+        sec: "الصيغة الأولية والجزيئية",
+        q: "مركب صيغته الأولية HO (كتلتها 17 g/mol) وكتلته المولية الفعلية 34 g/mol: ما صيغته الجزيئية؟",
+        options: ["H₂O₂", "H₂O", "H₃O₃", "HO"],
+        ans: 0,
+        steps: "n = 34 ÷ 17 = 2. إذن الصيغة الجزيئية = (HO) × 2 = H₂O₂ (فوق أكسيد الهيدروجين)."
+      },
+      {
+        sec: "الصيغة الأولية والجزيئية",
+        q: "عند قسمة مولات العناصر على الأصغر حصلنا على نسبة 1 : 1.5: ماذا نفعل للحصول على أعداد صحيحة؟",
+        options: ["نضرب جميع القيم في 2 فتصبح 2 : 3", "نقرب 1.5 إلى 1 مباشرة", "نطرح 0.5 من القيمة الثانية", "نقسم على 2 مرة أخرى"],
+        ans: 0,
+        steps: "النسبة الكسرية 1.5 لا تُقرّب عشوائياً؛ بل نضرب جميع الأرقام في 2 فتصبح أعداداً صحيحة (2 : 3)."
+      },
+
+      // مقارنة الروابط (5 أسئلة)
+      {
+        sec: "مقارنة الروابط",
+        q: "ما الشرط الأساسي لتكون الرابطة الأيونية؟",
+        options: [
+          "انتقال إلكترون من فلز إلى لافلز بفرق كهروسالبية كبير (&gt; 1.7)",
+          "مشاركة متساوية بين لافلزين بفرق كهروسالبية 0",
+          "تجمع ذرات فلزية فقط مع إلكترونات حرة",
+          "وجود هيدروجين مرتبط بالكربون فقط"
+        ],
+        ans: 0,
+        steps: "الرابطة الأيونية تنشأ عند انتقال كامل للإلكترون من الفلز (يفقد) إلى اللافلز (يكتسب) مع فرق كهروسالبية أكبر من 1.7."
+      },
+      {
+        sec: "مقارنة الروابط",
+        q: "كيف نميز بين الرابطة التساهمية القطبية وغير القطبية عن طريق فرق الكهروسالبية؟",
+        options: [
+          "غير قطبية: 0 إلى 0.4 | قطبية: 0.4 إلى 1.7",
+          "غير قطبية: أكبر من 1.7 | قطبية: أقل من 0.4",
+          "كلتا الرابطتين لها فرق كهروسالبية يساوي 3",
+          "القطبية تحدث بين فلزين فقط"
+        ],
+        ans: 0,
+        steps: "0–0.4 تساهمية غير قطبية (مشاركة متساوية)، 0.4–1.7 تساهمية قطبية (مشاركة غير متساوية)، > 1.7 أيونية."
+      },
+      {
+        sec: "مقارنة الروابط",
+        q: "ما الذي يميز الرابطة الفلزية عن الأيونية والتساهمية في التوصيل الكهربائي؟",
+        options: [
+          "الفلزية توصل الكهرباء في الحالة الصلبة بفضل بحر الإلكترونات الحرة",
+          "الأيونية توصل الكهرباء في الحالة الصلبة فقط",
+          "التساهمية أفضل موصل للكهرباء",
+          "الفلزية لا توصل الكهرباء إطلاقاً"
+        ],
+        ans: 0,
+        steps: "الإلكترونات الحرة في الفلزات تتحرك بسهولة في الحالة الصلبة؛ بينما الأيونية لا توصل إلا إذا أذيبت أو صُهرت."
+      },
+      {
+        sec: "مقارنة الروابط",
+        q: "ما الشرط لتكوين الرابطة الهيدروجينية بين الجزيئات؟",
+        options: [
+          "ارتباط ذرة H مباشرة مع ذرة عالية الكهروسالبية صغيرة الحجم (F أو O أو N)",
+          "ارتباط ذرة H مع ذرة الكربون C",
+          "ارتباط ذرة H مع ذرة الكلور Cl في الدورة الثالثة",
+          "وجود فلز قلوي في الجزيء"
+        ],
+        ans: 0,
+        steps: "الرابطة الهيدروجينية تتطلب H مع (F, O, N) فقط؛ الكلور Cl حجمه أكبر وموجود في الدورة الثالثة فلا يكوّن رابطة هيدروجينية."
+      },
+      {
+        sec: "مقارنة الروابط",
+        q: "لماذا المركبات الأيونية هشة وتنكسر عند الطرق، بينما الفلزات قابلة للطرق والسحب؟",
+        options: [
+          "عند طرق البلورة الأيونية تتقابل الأيونات المتشابهة فتتنافر وتنكسر؛ أما الفلز فتنزلق فيه الأيونات داخل بحر الإلكترونات دون انفصال",
+          "لأن الفلزات روابطها أضعف من التساهمية",
+          "لأن الأيونات السالبة تتبخر عند الطرق",
+          "لا يوجد فرق بينهما في القابلية للطرق"
+        ],
+        ans: 0,
+        steps: "في الفلز، بحر الإلكترونات الحر يعمل كغراء مرن يمنع تنافر الأيونات الموجبة عند تحركها؛ عكس الشبكة الأيونية الصلبة."
+      },
+
+      // الضغط والغازات: STP والمثالي وغير المثالي (6 أسئلة)
+      {
+        sec: "الضغط والغازات",
+        q: "كم يساوي الضغط والحرارة المعياريان (STP)؟",
+        options: [
+          "P = 1 atm (أو 101.3 kPa / 760 mmHg) و T = 0°C (273 K)",
+          "P = 10 atm و T = 100°C (373 K)",
+          "P = 0 atm و T = 25°C (298 K)",
+          "P = 2 atm و T = 0 K"
+        ],
+        ans: 0,
+        steps: "في STP: الضغط 1 atm = 101.3 kPa = 760 mmHg، الحرارة 0°C = 273 K، وحجم المول الواحد لأي غاز مثالي = 22.4 L."
+      },
+      {
+        sec: "الضغط والغازات",
+        q: "خطوات حساب ضغط غاز مثالي عند إعطاء (V, n, T): ما المعادلة الصحيحة؟",
+        options: [
+          "P = (n × R × T) ÷ V — مع تحويل الحرارة دائماً إلى الكلفن (T = °C + 273)",
+          "P = (V × R) ÷ (n × T)",
+          "P = n × V × T",
+          "P = (n × T) ÷ (R × V) بالدرجة المئوية"
+        ],
+        ans: 0,
+        steps: "من قانون الغاز المثالي PV = nRT: نقسم الطرفين على V، ونحرص على تحويل الحرارة إلى كلفن واستخدام R = 0.0821 مع atm و L."
+      },
+      {
+        sec: "الضغط والغازات",
+        q: "احسبي ضغط 1 mol من غاز مثالي يشغل حجماً قدره 22.4 L عند درجة حرارة 273 K (R = 0.0821):",
+        options: ["1.0 atm", "2.0 atm", "0.5 atm", "10.0 atm"],
+        ans: 0,
+        steps: "P = (nRT) ÷ V = (1 × 0.0821 × 273) ÷ 22.4 = 22.41 ÷ 22.4 ≈ 1.0 atm (وهي قيمة STP تماماً)."
+      },
+      {
+        sec: "الضغط والغازات",
+        q: "كيف تحسبين عدد المولات عند STP إذا كان حجم الغاز 44.8 L؟",
+        options: ["2.0 mol", "1.0 mol", "0.5 mol", "4.0 mol"],
+        ans: 0,
+        steps: "عند STP كل 1 mol يشغل 22.4 L. إذن n = V ÷ 22.4 = 44.8 ÷ 22.4 = 2.0 mol."
+      },
+      {
+        sec: "الضغط والغازات",
+        q: "كيف نفرّق بين الغاز المثالي والغاز الحقيقي (غير المثالي)، ومتى ينحرف الحقيقي عن المثالي؟",
+        options: [
+          "المثالي لا حجم لجسيماته ولا قوى تجاذب؛ الحقيقي ينحرف عند الضغط العالي والحرارة المنخفضة أو إذا كان قطبياً",
+          "الحقيقي ينحرف عند الضغط المنخفض جداً والحرارة العالية جداً",
+          "المثالي موجود بكثرة في الطبيعة والحقيقي افتراضي",
+          "كل الغازات القطبية مثالية تماماً"
+        ],
+        ans: 0,
+        steps: "عند الضغط العالي تتقارب الجسيمات فيظهر حجمها، وعند الحرارة المنخفضة تبطؤ فتظهر قوى التجاذب بينها، فيصبح الغاز غير مثالي."
+      },
+      {
+        sec: "الضغط والغازات",
+        q: "ما خطوة التحويل الصحيحة لدرجة الحرارة من السيليزي (°C) إلى الكلفن (K) قبل حل أي مسألة غازات؟",
+        options: ["T(K) = T(°C) + 273", "T(K) = T(°C) - 273", "T(K) = T(°C) × 273", "لا حاجة للتحويل أبداً"],
+        ans: 0,
+        steps: "في جميع قوانين الغازات (بويل، شارل، جاي لوساك، القانون العام، والمثالي) يجب استخدام الكلفن: K = °C + 273."
+      }
+    ];
+
+    let active = [], idx = 0, score = 0, mistakes = [];
+
+    function shuffle(a) {
+      const c = a.slice();
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+    function goHome() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-home").classList.remove("hidden");
+    }
+    function startGame() {
+      const sec = document.getElementById("sel-section").value;
+      const mode = document.getElementById("sel-mode").value;
+      active = sec === "ALL" ? BANK.slice() : BANK.filter(x => x.sec === sec);
+      if (mode === "shuffle") active = shuffle(active);
+      idx = 0; score = 0; mistakes = [];
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("hidden");
+      renderQ();
+    }
+    function renderQ() {
+      const item = active[idx];
+      document.getElementById("lbl-progress").textContent = `السؤال ${idx + 1} من ${active.length}`;
+      document.getElementById("lbl-score").textContent = `الصحيح: ${score}`;
+      document.getElementById("progress-fill").style.width = `${Math.round(((idx + 1) / active.length) * 100)}%`;
+      document.getElementById("lbl-section").textContent = item.sec;
+      document.getElementById("lbl-question").textContent = item.q;
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback hidden"; fb.innerHTML = "";
+      document.getElementById("btn-next").classList.add("hidden");
+
+      const optsContainer = document.getElementById("options");
+      optsContainer.innerHTML = "";
+      item.options.forEach((t, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.textContent = t;
+        b.onclick = () => check(b, i, item);
+        optsContainer.appendChild(b);
+      });
+    }
+    function check(btn, chosenIdx, item) {
+      const buttons = document.querySelectorAll(".opt");
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) b.classList.add("correct");
+      });
+      const fb = document.getElementById("feedback");
+      fb.classList.remove("hidden");
+      if (chosenIdx === item.ans) {
+        score++;
+        fb.classList.add("ok");
+        fb.innerHTML = `<strong>إجابة صحيحة!</strong> ممتازة، خطواتك سليمة.<br><strong>طريقة الحل والخطوات:</strong> ${item.steps}`;
+      } else {
+        btn.classList.add("wrong");
+        mistakes.push({ item, chosen: item.options[chosenIdx] });
+        fb.classList.add("bad");
+        fb.innerHTML = `<strong>إجابة خاطئة.</strong> الصحيح: <strong>${item.options[item.ans]}</strong><br><strong>طريقة الحل والخطوات:</strong> ${item.steps}`;
+      }
+      document.getElementById("lbl-score").textContent = `الصحيح: ${score}`;
+      document.getElementById("btn-next").classList.remove("hidden");
+    }
+    function nextQuestion() {
+      idx++;
+      if (idx < active.length) renderQ(); else showResult();
+    }
+    function showResult() {
+      document.getElementById("screen-game").classList.add("hidden");
+      document.getElementById("screen-result").classList.remove("hidden");
+      const pct = Math.round((score / active.length) * 100);
+      document.getElementById("svg-pct").textContent = `${pct}%`;
+      document.getElementById("award-title").textContent = `نتيجتك: ${score} / ${active.length}`;
+      document.getElementById("award-msg").textContent = pct >= 85 ? "مبدعة! إتقان رائع للفهم والحسابات." : "محاولة طيبة، راجعي خطوات الحل وأعيدي الجولة.";
+      const box = document.getElementById("review-box");
+      if (!mistakes.length) {
+        box.innerHTML = `<div class="feedback ok"><strong>ما شاء الله!</strong> بدون أي خطأ.</div>`;
+      } else {
+        box.innerHTML = `<h3>مراجعة الأخطاء (${mistakes.length})</h3>` + mistakes.map(m =>
+          `<div class="review-item"><div><strong>${m.item.q}</strong></div><div style="color:#b91c1c;">اختيارك: ${m.chosen}</div><div style="color:#15803d;"><strong>الصحيح:</strong> ${m.item.options[m.item.ans]}</div><div style="font-size:0.9rem;color:#475569;">${m.item.steps}</div></div>`
+        ).join("");
+      }
+    }
+  
+  </script>
+</body>
+</html>
